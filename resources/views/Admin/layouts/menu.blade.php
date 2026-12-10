@@ -45,7 +45,6 @@
         <li class="menu-header small text-uppercase">
             <span class="menu-header-text">مدیریت محتوا</span>
         </li>
-
         <li class="menu-item {{ request()->routeIs('settings.*') ? 'active' : '' }}">
             <a href="{{ route('settings.index') }}" class="menu-link">
                 <i class="menu-icon tf-icons ti ti-settings"></i>
@@ -137,3 +136,45 @@
     </ul>
 </aside>
 <!-- / Menu -->
+
+
+<style>
+    /* اجبار منو به گرفتن ارتفاع کل صفحه */
+    aside#layout-menu.layout-menu {
+        height: 100vh !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    /* بخش هدر (لوگو) نباید اسکرول بخوره */
+    aside#layout-menu .app-brand {
+        flex-shrink: 0 !important;
+    }
+
+    /* فقط لیست آیتم‌ها اسکرول بخوره */
+    aside#layout-menu .menu-inner {
+        flex-grow: 1 !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        
+        /* استایل اسکرول بار برای فایرفاکس */
+        scrollbar-width: thin; 
+        scrollbar-color: #cccccc transparent; 
+    }
+
+    /* استایل اسکرول بار برای مرورگرهای کروم، اج و سافاری */
+    aside#layout-menu .menu-inner::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    /* رنگ دستگیره اسکرول (خاکستری کم رنگ) */
+    aside#layout-menu .menu-inner::-webkit-scrollbar-thumb {
+        background-color: #cccccc; 
+        border-radius: 10px;
+    }
+    
+    /* رنگ پس‌زمینه اسکرول بار (شفاف) */
+    aside#layout-menu .menu-inner::-webkit-scrollbar-track {
+        background: transparent;
+    }
+</style>

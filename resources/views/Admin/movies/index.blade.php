@@ -22,6 +22,7 @@
                     <th>سال</th>
                     <th>کشور</th>
                     <th>IMDb</th>
+                    <th>امتیاز کاربران</th>
                     <th>وضعیت</th>
                     <th>عملیات</th>
                 </tr>
@@ -45,6 +46,16 @@
                     <td>{{ $movie->year }}</td>
                     <td>{{ $movie->country }}</td>
                     <td><span class="badge bg-label-warning">{{ $movie->imdb }}</span></td>
+                    <td>
+                        @if($movie->ratings_count > 0)
+                        <span class="badge bg-label-warning">
+                            ⭐ {{ number_format($movie->ratings_avg_rate, 1) }}
+                        </span>
+                        <small class="text-muted">({{ $movie->ratings_count }} رأی)</small>
+                        @else
+                        <span class="text-muted">—</span>
+                        @endif
+                    </td>
                     <td>
                         @if($movie->status)
                         <span class="badge bg-label-success">فعال</span>

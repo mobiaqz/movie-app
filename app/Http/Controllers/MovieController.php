@@ -14,7 +14,7 @@ class MovieController extends Controller
      */
     public function index()
     {
-        $movies = Movie::with('category')->latest()->paginate(15);
+        $movies = Movie::with('category')->withCount('ratings')->withAvg('ratings', 'rate')->latest()->paginate(15);
         $categories = Category::orderBy('name')->get();
         return view('Admin.movies.index', compact('movies', 'categories'));
     }
