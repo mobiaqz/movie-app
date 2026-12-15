@@ -12,27 +12,37 @@ class Movie extends Model
     {
         return $this->belongsTo(Category::class);
     }
+
     public function galleries()
     {
-        return $this->hasMany(Gallery::class);
+        return $this->belongsToMany(Gallery::class);
     }
 
     public function collections()
     {
-        return $this->hasMany(Collection::class);
+        return $this->belongsToMany(Collection::class);
     }
+
+    public function tags()
+    {
+        return $this->belongsToMany(Tag::class);
+    }
+
     public function comments()
     {
         return $this->hasMany(Comment::class);
     }
+
     public function ratings()
     {
         return $this->hasMany(Rating::class);
     }
+
     public function saves()
     {
         return $this->hasMany(Save::class);
     }
+
     public function watchlists()
     {
         return $this->hasMany(Watchlist::class);

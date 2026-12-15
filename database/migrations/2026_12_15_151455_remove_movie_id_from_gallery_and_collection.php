@@ -1,0 +1,32 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('gallery', function (Blueprint $table) {
+            $table->dropForeign(['movie_id']);
+            $table->dropColumn('movie_id');
+        });
+
+        Schema::table('collection', function (Blueprint $table) {
+            $table->dropForeign(['movie_id']);
+            $table->dropColumn('movie_id');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('gallery', function (Blueprint $table) {
+            $table->foreignId('movie_id')->nullable()->constrained()->cascadeOnDelete();
+        });
+
+        Schema::table('collection', function (Blueprint $table) {
+            $table->foreignId('movie_id')->nullable()->constrained()->cascadeOnDelete();
+        });
+    }
+};

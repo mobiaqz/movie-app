@@ -32,11 +32,11 @@
                         @if($item->image)
                             <img src="{{ asset('storage/' . $item->image) }}"
                                  alt="{{ $item->full_name }}"
-                                 width="50" height="50" style="object-fit: cover;" class="rounded-circle" />
+                                 width="50" height="50" style="object-fit: cover;" />
                         @else
                             <img src="{{ asset('storage/cast/images.png') }}"
                                  alt="بدون تصویر"
-                                 width="50" height="50" style="object-fit: cover;" class="rounded-circle" />
+                                 width="50" height="50" style="object-fit: cover;" />
                         @endif
                     </td>
                     <td><span class="fw-medium">{{ $item->full_name }}</span></td>
