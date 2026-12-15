@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Collection;
+use App\Models\Gallery;
 use App\Models\Movie;
 use App\Models\Category;
+use App\Models\Tag;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -14,7 +17,7 @@ class MovieController extends Controller
      */
     public function index()
     {
-        $movies = Movie::with('category')->withCount('ratings')->withAvg('ratings', 'rate')->latest()->paginate(15);
+        $movies = Movie::with(['category', 'tags', 'collections', 'galleries'])->withCount('ratings')->withAvg('ratings', 'rate')->latest()->paginate(15);
         $categories = Category::orderBy('name')->get();
         return view('Admin.movies.index', compact('movies', 'categories'));
     }
@@ -25,7 +28,10 @@ class MovieController extends Controller
     public function create()
     {
         $categories = Category::all();
-        return view('Admin.movies.create', compact('categories'));
+        $tags = Tag::all();
+        $collections = Collection::all();
+        $galleries = Gallery::all();
+        return view('Admin.movies.create', compact('categories', 'tags', 'collections', 'galleries'));
     }
 
     /**
@@ -44,11 +50,25 @@ class MovieController extends Controller
             'content'     => ['nullable', 'string'],
             'time'        => ['required', 'string', 'max:50'],
             'poster'      => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:4096'],
+            'tags'        => ['nullable', 'array'],
+            'tags.*'      => ['integer', 'exists:tags,id'],
+            'collections' => ['nullable', 'array'],
+            'collections.*' => ['integer', 'exists:collection,id'],
+            'galleries'   => ['nullable', 'array'],
+            'galleries.*' => ['integer', 'exists:gallery,id'],
         ]);
+
         if ($request->hasFile('poster')) {
             $validated['poster'] = $request->file('poster')->store('movies/posters', 'public');
         }
-        Movie::create($validated);
+        $tags = $validated['tags'] ?? [];
+        $collections = $validated['collections'] ?? [];
+        $galleries = $validated['galleries'] ?? [];
+        unset($validated['tags'], $validated['collections'], $validated['galleries']);
+        $movie = Movie::create($validated);
+        $movie->tags()->sync($tags);
+        $movie->collections()->sync($collections);
+        $movie->galleries()->sync($galleries);
         return redirect()->route('movies.index')->with('status', 'فیلم با موفقیت ایجاد شد.');
     }
 
@@ -57,8 +77,12 @@ class MovieController extends Controller
      */
     public function edit(Movie $movie)
     {
+        $movie->load(['tags', 'collections', 'galleries']);
         $categories = Category::all();
-        return view('Admin.movies.update', compact('movie', 'categories'));
+        $tags = Tag::all();
+        $collections = Collection::all();
+        $galleries = Gallery::all();
+        return view('Admin.movies.update', compact('movie', 'categories', 'tags', 'collections', 'galleries'));
     }
 
     /**
@@ -67,16 +91,22 @@ class MovieController extends Controller
     public function update(Request $request, Movie $movie)
     {
         $validated = $request->validate([
-            'title'       => ['required', 'string', 'min:2', 'max:255'],
-            'category_id' => ['required', 'exists:categories,id'],
-            'description' => ['nullable', 'string'],
-            'status'      => ['required', 'boolean'],
-            'country'     => ['required', 'string', 'max:255'],
-            'year'        => ['required', 'digits:4'],
-            'imdb'        => ['nullable', 'integer', 'between:0,10'],
-            'content'     => ['nullable', 'string'],
-            'time'        => ['required', 'string', 'max:50'],
-            'poster'      => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:4096'],
+            'title'         => ['required', 'string', 'min:2', 'max:255'],
+            'category_id'   => ['required', 'exists:categories,id'],
+            'description'   => ['nullable', 'string'],
+            'status'        => ['required', 'boolean'],
+            'country'       => ['required', 'string', 'max:255'],
+            'year'          => ['required', 'digits:4'],
+            'imdb'          => ['nullable', 'integer', 'between:0,10'],
+            'content'       => ['nullable', 'string'],
+            'time'          => ['required', 'string', 'max:50'],
+            'poster'        => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:4096'],
+            'tags'          => ['nullable', 'array'],
+            'tags.*'        => ['integer', 'exists:tags,id'],
+            'collections'   => ['nullable', 'array'],
+            'collections.*' => ['integer', 'exists:collection,id'],
+            'galleries'     => ['nullable', 'array'],
+            'galleries.*'   => ['integer', 'exists:gallery,id'],
         ]);
 
         if ($request->hasFile('poster')) {
@@ -85,7 +115,15 @@ class MovieController extends Controller
             }
             $validated['poster'] = $request->file('poster')->store('movies/posters', 'public');
         }
+
+        $tags = $validated['tags'] ?? [];
+        $collections = $validated['collections'] ?? [];
+        $galleries = $validated['galleries'] ?? [];
+        unset($validated['tags'], $validated['collections'], $validated['galleries']);
         $movie->update($validated);
+        $movie->tags()->sync($tags);
+        $movie->collections()->sync($collections);
+        $movie->galleries()->sync($galleries);
         return redirect()->route('movies.index')->with('status', 'فیلم با موفقیت به‌روزرسانی شد.');
     }
 

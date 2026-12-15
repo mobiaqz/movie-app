@@ -14,4 +14,8 @@ class Tag extends Model
     protected $casts = [
         'status' => 'integer',
     ];
+    public function movies()
+    {
+        return $this->belongsToMany(Movie::class);
+    }
 }
