@@ -24,6 +24,7 @@
                     <th>IMDb</th>
                     <th>امتیاز کاربران</th>
                     <th>وضعیت</th>
+                    <th>بازیگران/کارگردان‌ها</th>
                     <th>تگ‌ها</th>
                     <th>کالکشن‌ها</th>
                     <th>گالری</th>
@@ -66,7 +67,13 @@
                         <span class="badge bg-label-danger">غیرفعال</span>
                         @endif
                     </td>
-                    {{-- تگ‌ها --}}
+                    <td>
+                        @forelse($movie->castMembers as $cast)
+                        <span class="badge bg-label-secondary me-1">{{ $cast->full_name }}</span>
+                        @empty
+                        <span class="text-muted">—</span>
+                        @endforelse
+                    </td>
                     <td>
                         @forelse($movie->tags as $tag)
                         <span class="badge bg-label-info me-1">{{ $tag->title }}</span>
@@ -74,8 +81,6 @@
                         <span class="text-muted">—</span>
                         @endforelse
                     </td>
-
-                    {{-- کالکشن‌ها --}}
                     <td>
                         @forelse($movie->collections as $collection)
                         <span class="badge bg-label-primary me-1">{{ $collection->title }}</span>
@@ -83,8 +88,6 @@
                         <span class="text-muted">—</span>
                         @endforelse
                     </td>
-
-                    {{-- گالری‌ها --}}
                     <td>
                         @if($movie->galleries->count() > 0)
                         <span class="badge bg-label-warning">{{ $movie->galleries->count() }} تصویر</span>

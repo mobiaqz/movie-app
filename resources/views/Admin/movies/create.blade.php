@@ -92,7 +92,6 @@
                 @error('poster') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
 
-            {{-- تگ‌ها --}}
             <div class="col-md-12 mb-3">
                 <label class="form-label">تگ‌ها</label>
                 <select name="tags[]" multiple size="6"
@@ -107,7 +106,6 @@
                 @error('tags') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
 
-            {{-- کالکشن‌ها --}}
             <div class="col-md-12 mb-3">
                 <label class="form-label">کالکشن‌ها</label>
                 <select name="collections[]" multiple size="6"
@@ -122,7 +120,6 @@
                 @error('collections') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
 
-            {{-- گالری‌ها --}}
             <div class="col-md-12 mb-3">
                 <label class="form-label">گالری‌ها</label>
                 <select name="galleries[]" multiple size="6"
@@ -135,6 +132,20 @@
                 </select>
                 <small class="text-muted">برای انتخاب چندگانه، Ctrl یا Cmd را نگه دارید.</small>
                 @error('galleries') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            </div>
+            
+            <div class="col-md-12 mb-3">
+                <label class="form-label">بازیگران و کارگردان‌ها</label>
+                <select name="castMembers[]" multiple size="6"
+                    class="form-select @error('castMembers') is-invalid @enderror">
+                    @foreach($castMembers as $cast)
+                    <option value="{{ $cast->id }}" @selected(in_array($cast->id, old('castMembers', [])))>
+                        {{ $cast->full_name }} ({{ $cast->role === 'actor' ? 'بازیگر' : 'کارگردان' }})
+                    </option>
+                    @endforeach
+                </select>
+                <small class="text-muted">برای انتخاب چندگانه، Ctrl یا Cmd را نگه دارید.</small>
+                @error('castMembers') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
             <div class="col-12 mb-3">
                 <label class="form-label">توضیحات</label>
