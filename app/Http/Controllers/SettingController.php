@@ -11,7 +11,6 @@ class SettingController extends Controller
     public function index()
     {
         $settings = Setting::latest()->paginate(15);
-
         return view('Admin.settings.index', compact('settings'));
     }
 
@@ -33,12 +32,8 @@ class SettingController extends Controller
         if ($request->hasFile('logo')) {
             $validated['logo'] = $request->file('logo')->store('settings/logos', 'public');
         }
-
         Setting::create($validated);
-
-        return redirect()
-            ->route('settings.index')
-            ->with('status', 'تنظیمات با موفقیت ایجاد شد.');
+        return redirect()->route('settings.index')->with('status', 'تنظیمات با موفقیت ایجاد شد.');
     }
 
     public function edit(Setting $setting)
@@ -65,9 +60,7 @@ class SettingController extends Controller
 
         $setting->update($validated);
 
-        return redirect()
-            ->route('settings.index')
-            ->with('status', 'تنظیمات با موفقیت به‌روزرسانی شد.');
+        return redirect()->route('settings.index')->with('status', 'تنظیمات با موفقیت به‌روزرسانی شد.');
     }
 
     public function destroy(Setting $setting)
@@ -75,11 +68,7 @@ class SettingController extends Controller
         if ($setting->logo && Storage::disk('public')->exists($setting->logo)) {
             Storage::disk('public')->delete($setting->logo);
         }
-
         $setting->delete();
-
-        return redirect()
-            ->route('settings.index')
-            ->with('status', 'تنظیمات با موفقیت حذف شد.');
+        return redirect()->route('settings.index')->with('status', 'تنظیمات با موفقیت حذف شد.');
     }
 }
