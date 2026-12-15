@@ -44,7 +44,7 @@
                 @if($cast->image)
                     <div class="mb-2">
                         <img src="{{ asset('storage/' . $cast->image) }}" alt="{{ $cast->full_name }}"
-                             width="80" height="80" style="object-fit: cover;" class="rounded-circle" />
+                             width="80" height="80" style="object-fit: cover;" />
                     </div>
                 @endif
                 <input type="file" name="image" accept="image/*"

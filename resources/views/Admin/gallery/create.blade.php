@@ -19,49 +19,57 @@
     </div>
     @endif
 
-    <form action="{{ route('gallery.store') }}" method="POST" enctype="multipart/form-data" class="p-4">
+    <form action="{{ route('gallery.store') }}" method="POST" enctype="multipart/form-data" class="card-body">
         @csrf
-        <div class="row">
-            <div class="col-md-6 mb-3">
-                <label class="form-label">عنوان <span class="text-danger">*</span></label>
-                <input type="text" name="title" class="form-control @error('title') is-invalid @enderror"
-                    value="{{ old('title') }}" />
-                @error('title') <div class="invalid-feedback">{{ $message }}</div> @enderror
+
+        @php
+        $selectedMovies = old('movies', []);
+        $selectedStatus = (string) old('status', '1');
+        @endphp
+
+        <div class="row g-4">
+            <div class="col-12 col-md-6">
+                <label for="title" class="form-label">عنوان <span class="text-danger">*</span></label>
+                <input type="text" id="title" name="title"
+                    class="form-control @error('title') is-invalid @enderror"
+                    value="{{ old('title') }}"
+                    placeholder="عنوان تصویر را وارد کنید" />
+                @error('title') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
             </div>
 
-            {{-- فیلم‌ها --}}
-            <div class="col-md-12 mb-3">
-                <label class="form-label">فیلم‌ها</label>
-                <select name="movies[]" multiple size="6"
-                    class="form-select @error('movies') is-invalid @enderror">
+            <div class="col-12 col-md-6">
+                <label for="status" class="form-label">وضعیت <span class="text-danger">*</span></label>
+                <select id="status" name="status" class="form-select @error('status') is-invalid @enderror">
+                    <option value="1" @selected($selectedStatus === '1')>فعال</option>
+                    <option value="0" @selected($selectedStatus === '0')>غیرفعال</option>
+                </select>
+                @error('status') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+            </div>
+
+            <div class="col-12">
+                <label for="image" class="form-label">تصویر <span class="text-danger">*</span></label>
+                <input type="file" id="image" name="image" accept="image/*"
+                    class="form-control @error('image') is-invalid @enderror" />
+                @error('image') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+            </div>
+
+            <div class="col-12">
+                <label for="movies" class="form-label">فیلم‌ها</label>
+                <select id="movies" name="movies[]" multiple
+                    class="form-select @error('movies') is-invalid @enderror"
+                    style="height: 220px;">
                     @foreach($movies as $movie)
-                    <option value="{{ $movie->id }}" @selected(in_array($movie->id, old('movies', [])))>
+                    <option value="{{ $movie->id }}" @selected(in_array($movie->id, $selectedMovies))>
                         {{ $movie->title }}
                     </option>
                     @endforeach
                 </select>
-                <small class="text-muted">برای انتخاب چندگانه، Ctrl (ویندوز) یا Cmd (مک) را نگه دارید.</small>
-                @error('movies') <div class="invalid-feedback">{{ $message }}</div> @enderror
-            </div>
-
-            <div class="col-md-6 mb-3">
-                <label class="form-label">تصویر <span class="text-danger">*</span></label>
-                <input type="file" name="image" accept="image/*"
-                    class="form-control @error('image') is-invalid @enderror" />
-                @error('image') <div class="invalid-feedback">{{ $message }}</div> @enderror
-            </div>
-
-            <div class="col-md-6 mb-3">
-                <label class="form-label">وضعیت <span class="text-danger">*</span></label>
-                <select name="status" class="form-select @error('status') is-invalid @enderror">
-                    <option value="1" {{ old('status') == 1 ? 'selected' : '' }}>فعال</option>
-                    <option value="0" {{ old('status') === '0' ? 'selected' : '' }}>غیرفعال</option>
-                </select>
-                @error('status') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                <div class="form-text">برای انتخاب چندگانه، Ctrl (ویندوز) یا Cmd (مک) را نگه دارید.</div>
+                @error('movies') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
             </div>
         </div>
 
-        <div class="d-flex gap-2 pt-3 border-top">
+        <div class="d-flex gap-2 mt-4 pt-3 border-top">
             <button type="submit" class="btn btn-primary">ذخیره</button>
             <a href="{{ route('gallery.index') }}" class="btn btn-label-secondary">انصراف</a>
         </div>
