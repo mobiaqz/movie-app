@@ -99,7 +99,7 @@
                 <small class="text-muted">در صورت انتخاب نکردن، پوستر قبلی حفظ می‌شود.</small>
                 @error('poster') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
-            {{-- تگ‌ها --}}
+
             @php
             $selectedTags = old('tags', $movie->tags->pluck('id')->toArray());
             @endphp
@@ -117,7 +117,6 @@
                 @error('tags') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
 
-            {{-- کالکشن‌ها --}}
             @php
             $selectedCollections = old('collections', $movie->collections->pluck('id')->toArray());
             @endphp
@@ -135,7 +134,6 @@
                 @error('collections') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
 
-            {{-- گالری‌ها --}}
             @php
             $selectedGalleries = old('galleries', $movie->galleries->pluck('id')->toArray());
             @endphp
@@ -151,6 +149,23 @@
                 </select>
                 <small class="text-muted">برای انتخاب چندگانه، Ctrl یا Cmd را نگه دارید.</small>
                 @error('galleries') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            </div>
+
+            @php
+            $selectedCasts = old('castMembers', $movie->castMembers->pluck('id')->toArray());
+            @endphp
+            <div class="col-md-12 mb-3">
+                <label class="form-label">بازیگران و کارگردان‌ها</label>
+                <select name="castMembers[]" multiple size="6"
+                    class="form-select @error('castMembers') is-invalid @enderror">
+                    @foreach($castMembers as $cast)
+                    <option value="{{ $cast->id }}" @selected(in_array($cast->id, $selectedCasts))>
+                        {{ $cast->full_name }} ({{ $cast->role === 'actor' ? 'بازیگر' : 'کارگردان' }})
+                    </option>
+                    @endforeach
+                </select>
+                <small class="text-muted">برای انتخاب چندگانه، Ctrl یا Cmd را نگه دارید.</small>
+                @error('castMembers') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
             <div class="col-12 mb-3">
                 <label class="form-label">توضیحات</label>
