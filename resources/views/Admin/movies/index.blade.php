@@ -24,6 +24,9 @@
                     <th>IMDb</th>
                     <th>امتیاز کاربران</th>
                     <th>وضعیت</th>
+                    <th>تگ‌ها</th>
+                    <th>کالکشن‌ها</th>
+                    <th>گالری</th>
                     <th>عملیات</th>
                 </tr>
             </thead>
@@ -61,6 +64,32 @@
                         <span class="badge bg-label-success">فعال</span>
                         @else
                         <span class="badge bg-label-danger">غیرفعال</span>
+                        @endif
+                    </td>
+                    {{-- تگ‌ها --}}
+                    <td>
+                        @forelse($movie->tags as $tag)
+                        <span class="badge bg-label-info me-1">{{ $tag->title }}</span>
+                        @empty
+                        <span class="text-muted">—</span>
+                        @endforelse
+                    </td>
+
+                    {{-- کالکشن‌ها --}}
+                    <td>
+                        @forelse($movie->collections as $collection)
+                        <span class="badge bg-label-primary me-1">{{ $collection->title }}</span>
+                        @empty
+                        <span class="text-muted">—</span>
+                        @endforelse
+                    </td>
+
+                    {{-- گالری‌ها --}}
+                    <td>
+                        @if($movie->galleries->count() > 0)
+                        <span class="badge bg-label-warning">{{ $movie->galleries->count() }} تصویر</span>
+                        @else
+                        <span class="text-muted">—</span>
                         @endif
                     </td>
                     <td>

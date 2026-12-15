@@ -40,7 +40,13 @@
                         </td>
                         <td><span class=" fw-medium">{{ $item->title }}</span>
                     </td>
-                    <td>{{ $item->movie->title ?? '—' }}</td>
+                    <td>
+                        @forelse($item->movies as $movie)
+                        <span class="badge bg-label-info me-1">{{ $movie->title }}</span>
+                        @empty
+                        <span class="text-muted">—</span>
+                        @endforelse
+                    </td>
                     <td>
                         @if($item->status)
                         <span class="badge bg-label-success">فعال</span>

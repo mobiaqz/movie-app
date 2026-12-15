@@ -3,16 +3,16 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Collection extends Model
 {
     protected $table = 'collection';
 
-    protected $fillable = ['title', 'movie_id', 'image'];
+    protected $fillable = ['title', 'image'];
 
-    public function movie(): BelongsTo
+    public function movies(): BelongsToMany
     {
-        return $this->belongsTo(Movie::class);
+        return $this->belongsToMany(Movie::class);
     }
 }

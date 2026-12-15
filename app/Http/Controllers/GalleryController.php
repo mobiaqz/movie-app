@@ -11,7 +11,7 @@ class GalleryController extends Controller
 {
     public function index()
     {
-        $galleries = Gallery::with('movie')->latest()->paginate(15);
+        $galleries = Gallery::with('movies')->latest()->paginate(15);
         return view('Admin.gallery.index', compact('galleries'));
     }
 
@@ -25,19 +25,29 @@ class GalleryController extends Controller
     {
         $validated = $request->validate([
             'title'    => ['required', 'string', 'min:2', 'max:255'],
-            'movie_id' => ['required', 'exists:movies,id'],
-            'image'    => ['required', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:4096'],
+            'image'    => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:4096'],
             'status'   => ['required', 'boolean'],
+            'movies'   => ['nullable', 'array'],
+            'movies.*' => ['integer', 'exists:movies,id'],
         ]);
 
-        $validated['image'] = $request->file('image')->store('gallery/images', 'public');
-        Gallery::create($validated);
+        if ($request->hasFile('image')) {
+            $validated['image'] = $request->file('image')->store('gallery/images', 'public');
+        }
+
+        $movies = $validated['movies'] ?? [];
+        unset($validated['movies']);
+        $gallery = Gallery::create($validated);
+        $gallery->movies()->sync($movies);
+
         return redirect()->route('gallery.index')->with('status', 'تصویر گالری با موفقیت ایجاد شد.');
     }
 
     public function edit(Gallery $gallery)
     {
+        $gallery->load('movies');
         $movies = Movie::orderBy('title')->get();
+
         return view('Admin.gallery.update', compact('gallery', 'movies'));
     }
 
@@ -45,9 +55,10 @@ class GalleryController extends Controller
     {
         $validated = $request->validate([
             'title'    => ['required', 'string', 'min:2', 'max:255'],
-            'movie_id' => ['required', 'exists:movies,id'],
             'image'    => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:4096'],
             'status'   => ['required', 'boolean'],
+            'movies'   => ['nullable', 'array'],
+            'movies.*' => ['integer', 'exists:movies,id'],
         ]);
 
         if ($request->hasFile('image')) {
@@ -56,7 +67,12 @@ class GalleryController extends Controller
             }
             $validated['image'] = $request->file('image')->store('gallery/images', 'public');
         }
+
+        $movies = $validated['movies'] ?? [];
+        unset($validated['movies']);
+
         $gallery->update($validated);
+        $gallery->movies()->sync($movies);
         return redirect()->route('gallery.index')->with('status', 'گالری با موفقیت به‌روزرسانی شد.');
     }
 
@@ -65,6 +81,7 @@ class GalleryController extends Controller
         if ($gallery->image && Storage::disk('public')->exists($gallery->image)) {
             Storage::disk('public')->delete($gallery->image);
         }
+
         $gallery->delete();
         return redirect()->route('gallery.index')->with('status', 'گالری با موفقیت حذف شد.');
     }

@@ -11,10 +11,7 @@ class CollectionController extends Controller
 {
     public function index()
     {
-        $collections = Collection::with('movie')
-            ->latest()
-            ->paginate(15);
-
+        $collections = Collection::with('movies')->latest()->paginate(15);
         return view('Admin.collection.index', compact('collections'));
     }
 
@@ -28,23 +25,25 @@ class CollectionController extends Controller
     {
         $validated = $request->validate([
             'title'    => ['required', 'string', 'min:2', 'max:255'],
-            'movie_id' => ['required', 'exists:movies,id'],
             'image'    => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:4096'],
+            'movies'   => ['nullable', 'array'],
+            'movies.*' => ['integer', 'exists:movies,id'],
         ]);
 
         if ($request->hasFile('image')) {
             $validated['image'] = $request->file('image')->store('collection/images', 'public');
         }
 
-        Collection::create($validated);
-
-        return redirect()
-            ->route('collection.index')
-            ->with('status', 'کالکشن با موفقیت ایجاد شد.');
+        $movies = $validated['movies'] ?? [];
+        unset($validated['movies']);
+        $collection = Collection::create($validated);
+        $collection->movies()->sync($movies);
+        return redirect()->route('collection.index')->with('status', 'کالکشن با موفقیت ایجاد شد.');
     }
 
     public function edit(Collection $collection)
     {
+        $collection->load('movies');
         $movies = Movie::orderBy('title')->get();
         return view('Admin.collection.update', compact('collection', 'movies'));
     }
@@ -53,8 +52,9 @@ class CollectionController extends Controller
     {
         $validated = $request->validate([
             'title'    => ['required', 'string', 'min:2', 'max:255'],
-            'movie_id' => ['required', 'exists:movies,id'],
             'image'    => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:4096'],
+            'movies'   => ['nullable', 'array'],
+            'movies.*' => ['integer', 'exists:movies,id'],
         ]);
 
         if ($request->hasFile('image')) {
@@ -64,11 +64,11 @@ class CollectionController extends Controller
             $validated['image'] = $request->file('image')->store('collection/images', 'public');
         }
 
+        $movies = $validated['movies'] ?? [];
+        unset($validated['movies']);
         $collection->update($validated);
-
-        return redirect()
-            ->route('collection.index')
-            ->with('status', 'کالکشن با موفقیت به‌روزرسانی شد.');
+        $collection->movies()->sync($movies);
+        return redirect()->route('collection.index')->with('status', 'کالکشن با موفقیت به‌روزرسانی شد.');
     }
 
     public function destroy(Collection $collection)
@@ -76,11 +76,7 @@ class CollectionController extends Controller
         if ($collection->image && Storage::disk('public')->exists($collection->image)) {
             Storage::disk('public')->delete($collection->image);
         }
-
         $collection->delete();
-
-        return redirect()
-            ->route('collection.index')
-            ->with('status', 'کالکشن با موفقیت حذف شد.');
+        return redirect()->route('collection.index')->with('status', 'کالکشن با موفقیت حذف شد.');
     }
 }

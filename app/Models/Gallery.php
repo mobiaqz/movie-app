@@ -3,20 +3,20 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Gallery extends Model
 {
     protected $table = 'gallery';
 
-    protected $fillable = ['title', 'movie_id', 'image', 'status'];
+    protected $fillable = ['title', 'image', 'status'];
 
     protected $casts = [
         'status' => 'integer',
     ];
 
-    public function movie(): BelongsTo
+    public function movies(): BelongsToMany
     {
-        return $this->belongsTo(Movie::class);
+        return $this->belongsToMany(Movie::class);
     }
 }
