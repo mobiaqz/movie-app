@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CastController;
 use App\Http\Controllers\CategoryController;
@@ -48,6 +49,9 @@ Route::resource('/Admin/gallery', GalleryController::class)->names('gallery')->m
 Route::resource('/Admin/collection', CollectionController::class)->names('collection')->middleware('auth');
 Route::middleware('auth')->group(function () {
     Route::resource('/Admin/comments', CommentController::class)->only(['index', 'destroy'])->names('comments');
+});
+Route::middleware('auth')->group(function () {
+    Route::resource('/Admin/users', UserController::class)->only(['index', 'edit', 'update', 'destroy'])->names('users');
 });
 
 require __DIR__ . '/auth.php';
